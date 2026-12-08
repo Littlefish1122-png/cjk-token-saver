@@ -1,5 +1,7 @@
 # CJK Token Saver · 中文可逆 token 压缩
 
+[![Benchmark](https://img.shields.io/badge/benchmark-5%20tokenizers-blue)](https://littlefish1122-png.github.io/cjk-token-saver/) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue)](https://www.python.org/)
+
 > 照着 GitHub 高星项目 `caveman`（124,970★）和 `rtk-ai/rtk`（88,839★）做的中文版。
 > 2026 年 GitHub 上最能起量的形态之一：**一句话说清价值 + 单一痛点 + 机器可读产物**。这个项目按这个模子做。
 
@@ -68,6 +70,29 @@ python scripts/saver.py roundtrip --input article.txt   # lossless: true
 共性：**单点痛点 + 一句俏皮定位 + 机器可读产物 + 零依赖单文件/小脚本**。
 
 中文可逆压缩赛道里，此前只有 cjk-ctx 这样的库（PyPI 包），没有「拿来即用、自带码表、独立分发」的 skill 形态。这个项目补这个位置。
+
+## Benchmark：五模型实测
+
+[📊 在线报告（GitHub Pages）](https://littlefish1122-png.github.io/cjk-token-saver/) · [原始数据 JSON](docs/bench_token_saver.json)
+
+10 份中文语料（含 8 部真实古籍，共 128 万字）× 5 个 tokenizer，全部无损。**默认码表从命理/古籍语料 fit，领域匹配才有收益：**
+
+| tokenizer | 平均 token 省幅 | 中位 |
+|---|---:|---:|
+| GPT-4o / cl100k | +7.32% | +6.94% |
+| GPT-4o / o200k | +5.60% | +5.29% |
+| Qwen2.5 | +4.01% | +3.42% |
+| GLM-4 | +3.58% | +2.52% |
+| DeepSeek-V3 | +3.19% | +2.50% |
+
+命理/古籍类最高省 17.64%（cl100k），现代白话接近 0 甚至为负——**不要在不匹配的领域用默认码表**。报告如实展示这个边界。
+
+复现（需自备语料与 tokenizer.json，均不随仓库分发）：
+```bash
+pip install tiktoken tokenizers
+mkdir -p corpus tokenizers        # 放自己的 .txt 和 qwen/glm/deepseek 的 tokenizer.json
+python bench_token_saver.py --corpus corpus
+```
 
 ## 设计要点
 
