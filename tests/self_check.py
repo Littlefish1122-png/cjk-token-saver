@@ -8,6 +8,12 @@ import sys
 import tempfile
 from pathlib import Path
 
+# Windows 控制台默认 charmap 编码，print 中文会 UnicodeEncodeError。
+# 3.7+ 支持 reconfigure，强制 UTF-8 输出，跨平台一致。
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8")
+
 ROOT = Path(__file__).resolve().parent.parent
 SAVER = ROOT / "scripts" / "saver.py"
 FIXTURE = ROOT / "tests" / "fixtures" / "sample.txt"

@@ -20,6 +20,11 @@ import json
 import sys
 from pathlib import Path
 
+# Windows 控制台默认 charmap 编码，print 中文/码字会 UnicodeEncodeError。
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8")
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from codec import CodecTable, ReversibleCodec, default_table_path, load_default_table  # noqa: E402
 

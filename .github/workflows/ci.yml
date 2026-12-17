@@ -26,6 +26,8 @@ jobs:
           python-version: ${{ matrix.python }}
 
       - name: 自检（13 项：无损 / 码字冲突 / 转义双写 / CRLF / 保护字）
+        env:
+          PYTHONIOENCODING: utf-8
         run: python tests/self_check.py
 
       - name: CLI 端到端往返
