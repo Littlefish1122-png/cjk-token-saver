@@ -1,0 +1,72 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  selfcheck:
+    name: self-check (py${{ matrix.python }} / ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.10", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: 自检（13 项：无损 / 码字冲突 / 转义双写 / CRLF / 保护字）
+        run: python tests/self_check.py
+
+      - name: CLI 端到端往返
+        shell: bash
+        run: |
+          mkdir -p .ci-tmp
+          python scripts/saver.py compress --input tests/fixtures/sample.txt --output .ci-tmp/coded.txt --report .ci-tmp/report.json
+          python scripts/saver.py decompress --input .ci-tmp/coded.txt --output .ci-tmp/restored.txt
+          python -c "import json; d=json.load(open('.ci-tmp/report.json',encoding='utf-8')); assert d['schema']=='cjk-token-saver/1'"
+          python -c "a=open('tests/fixtures/sample.txt','rb').read(); b=open('.ci-tmp/restored.txt','rb').read(); assert a==b, (len(a),len(b))"
+
+  qian-protection:
+    name: 乾字保护实跑
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 保护字与转义符在压缩后原样保留
+        shell: bash
+        run: |
+          mkdir -p .ci-tmp
+          printf '乾坤 乾隆 财官五行 㑹 靑\n' > .ci-tmp/qian.txt
+          python scripts/saver.py compress --input .ci-tmp/qian.txt --output .ci-tmp/qian_coded.txt
+          grep -q '乾坤 乾隆' .ci-tmp/qian_coded.txt
+          python scripts/saver.py decompress --input .ci-tmp/qian_coded.txt --output .ci-tmp/qian_out.txt
+          cmp .ci-tmp/qian.txt .ci-tmp/qian_out.txt
+
+  package:
+    name: 校验分发结构
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 关键文件存在性
+        shell: bash
+        run: |
+          for f in SKILL.md README.md LICENSE data/default_table.json scripts/saver.py scripts/codec.py tests/self_check.py docs/benchmark.html docs/index.html; do
+            test -f "$f" || { echo "MISSING $f"; exit 1; }
+          done
+          python -c "import json; d=json.load(open('data/default_table.json',encoding='utf-8')); assert len(d['phrases'])>200"

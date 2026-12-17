@@ -1,6 +1,6 @@
 # CJK Token Saver · 中文可逆 token 压缩
 
-[![Benchmark](https://img.shields.io/badge/benchmark-5%20tokenizers-blue)](https://littlefish1122-png.github.io/cjk-token-saver/) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue)](https://www.python.org/)
+[![ci](https://github.com/Littlefish1122-png/cjk-token-saver/actions/workflows/ci.yml/badge.svg)](https://github.com/Littlefish1122-png/cjk-token-saver/actions/workflows/ci.yml) [![Benchmark](https://img.shields.io/badge/benchmark-5%20tokenizers-blue)](https://littlefish1122-png.github.io/cjk-token-saver/) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue)](https://www.python.org/)
 
 > 照着 GitHub 高星项目 `caveman`（124,970★）和 `rtk-ai/rtk`（88,839★）做的中文版。
 > 2026 年 GitHub 上最能起量的形态之一：**一句话说清价值 + 单一痛点 + 机器可读产物**。这个项目按这个模子做。
