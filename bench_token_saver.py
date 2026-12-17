@@ -86,7 +86,11 @@ def main() -> None:
     codec._phrases = table.phrases
 
     corpus_files = sorted(corpus_dir.glob("*.txt")) if corpus_dir.exists() else []
-    docs = [(p.stem, p.read_text(encoding="utf-8", newline="")) for p in corpus_files]
+    def _read_keep_nl(path: Path) -> str:
+        with open(path, encoding="utf-8", newline="") as f:
+            return f.read()
+
+    docs = [(p.stem, _read_keep_nl(p)) for p in corpus_files]
     docs += list(MODERN_TEXTS.items())
     toks = build_tokenizers()
     if not corpus_files:

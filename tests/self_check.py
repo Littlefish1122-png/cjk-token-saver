@@ -31,8 +31,19 @@ def run(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run([PY, str(SAVER), *args], capture_output=True, text=True, encoding="utf-8")
 
 
+def read_keep_newlines(p: Path) -> str:
+    """等价于 read_text(newline="")，但兼容 3.13 之前的 Python。"""
+    with open(p, encoding="utf-8", newline="") as f:
+        return f.read()
+
+
+def write_keep_newlines(p: Path, text: str) -> None:
+    with open(p, "w", encoding="utf-8", newline="") as f:
+        f.write(text)
+
+
 def main() -> None:
-    raw = FIXTURE.read_text(encoding="utf-8", newline="")
+    raw = read_keep_newlines(FIXTURE)
 
     # 1. 码表存在且结构正确
     table = json.loads((ROOT / "data" / "default_table.json").read_text(encoding="utf-8"))
@@ -48,7 +59,7 @@ def main() -> None:
         # 2. compress 产出
         r = run("compress", "--input", str(FIXTURE), "--output", str(compressed), "--report", str(report))
         check("compress 退出码", r.returncode == 0, r.stderr[:200])
-        code = compressed.read_text(encoding="utf-8", newline="")
+        code = read_keep_newlines(compressed)
         check("压缩确实变短", len(code) < len(raw), f"{len(raw)} -> {len(code)}")
 
         # 3. report 机器可读
@@ -59,7 +70,7 @@ def main() -> None:
         # 4. decompress 无损
         r = run("decompress", "--input", str(compressed), "--output", str(restored))
         check("decompress 退出码", r.returncode == 0, r.stderr[:200])
-        check("字节级无损", restored.read_text(encoding="utf-8", newline="") == raw)
+        check("字节级无损", read_keep_newlines(restored) == raw)
 
         # 5. roundtrip 自证
         r = run("roundtrip", "--input", str(FIXTURE))
@@ -69,7 +80,7 @@ def main() -> None:
 
         # 6. 码字冲突转义：原文含 À/¤ 也能还原
         conflict = td / "conflict.txt"
-        conflict.write_text("码字 À 和转义符 ¤ 都要能还原；Ã Ö ß 也是。", encoding="utf-8", newline="")
+        write_keep_newlines(conflict, "码字 À 和转义符 ¤ 都要能还原；Ã Ö ß 也是。")
         r = run("roundtrip", "--input", str(conflict))
         check("码字/转义冲突无损", r.returncode == 0 and json.loads(r.stdout).get("lossless") is True, r.stdout[:200])
 

@@ -25,12 +25,15 @@ from codec import CodecTable, ReversibleCodec, default_table_path, load_default_
 
 
 def _read(path: str) -> str:
-    # newline="" 保证 CRLF/CR 不被 Python 文本模式改写，字节级无损
-    return Path(path).read_text(encoding="utf-8", newline="")
+    # newline="" 保证 CRLF/CR 不被 Python 文本模式改写，字节级无损。
+    # 用 open() 而非 Path.read_text(newline=)——后者是 3.13 才加入的参数。
+    with open(path, encoding="utf-8", newline="") as f:
+        return f.read()
 
 
 def _write(path: str, text: str) -> None:
-    Path(path).write_text(text, encoding="utf-8", newline="")
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(text)
 
 
 def cmd_compress(args: argparse.Namespace) -> None:
